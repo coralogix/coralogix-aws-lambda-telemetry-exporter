@@ -20,6 +20,10 @@ concurrency:
   group: publish-govcloud
   cancel-in-progress: false
 
+env:
+  # Each run signs under its own prefix, so runs can't overwrite each other's ZIPs.
+  SIGNING_PATH: govcloud/${{ github.run_id }}-${{ github.run_attempt }}
+
 jobs:
 
   check-regional-sync:
@@ -57,10 +61,6 @@ jobs:
             runner: ubuntu-22.04-arm
     env:
       SIGNER_BUCKET: ${{ vars.SIGNER_BUCKET }}
-      # The bucket may be shared with other workflows, so each run signs under its own
-      # prefix: nothing else can replace its ZIP before signing or its signed ZIP before
-      # download.
-      SIGNING_PATH: govcloud/${{ github.run_id }}-${{ github.run_attempt }}
     steps:
     - uses: actions/checkout@v6
     - uses: docker/setup-buildx-action@v4

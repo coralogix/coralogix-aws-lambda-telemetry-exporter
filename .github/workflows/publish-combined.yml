@@ -21,6 +21,15 @@ on:
         required: true
         type: boolean
 
+# One publish per environment at a time, so regions can't get out of sync.
+concurrency:
+  group: publish-${{ inputs.environment }}
+  cancel-in-progress: false
+
+env:
+  # Each run signs under its own prefix, so runs can't overwrite each other's ZIPs.
+  SIGNING_PATH: ${{ inputs.environment }}/combined/${{ github.run_id }}-${{ github.run_attempt }}
+
 jobs:
 
   package:
@@ -57,25 +66,25 @@ jobs:
         aws-secret-access-key: ${{ secrets.SIGNER_AWS_SECRET_ACCESS_KEY }}
         aws-region: ${{ vars.SIGNER_AWS_DEFAULT_REGION }}
     - name: Upload package to S3
-      run: aws s3 cp "target/${COMBINED_LAYER_NAME}.zip" s3://${{ vars.SIGNER_BUCKET }}/to-be-signed/
+      run: aws s3 cp "target/${COMBINED_LAYER_NAME}.zip" "s3://${{ vars.SIGNER_BUCKET }}/to-be-signed/$SIGNING_PATH/"
     - name: Get S3 version of the uploaded file
       run: |
-        LATEST_VERSION=$(aws s3api list-object-versions --bucket ${{ vars.SIGNER_BUCKET }} --prefix "to-be-signed/${COMBINED_LAYER_NAME}.zip" --query 'Versions[?IsLatest].[VersionId]' --output text)
+        LATEST_VERSION=$(aws s3api list-object-versions --bucket ${{ vars.SIGNER_BUCKET }} --prefix "to-be-signed/$SIGNING_PATH/${COMBINED_LAYER_NAME}.zip" --query 'Versions[?IsLatest].[VersionId]' --output text)
         echo "LATEST_VERSION=$LATEST_VERSION" >> $GITHUB_ENV
     - name: Sign the package
       uses: clowdhaus/aws-lambda-code-signing-action@v2.0.0
       with:
         aws-region: ${{ vars.SIGNER_AWS_DEFAULT_REGION }}
         source-s3-bucket: ${{ vars.SIGNER_BUCKET }}
-        source-s3-key: to-be-signed/${{ env.COMBINED_LAYER_NAME }}.zip
+        source-s3-key: to-be-signed/${{ env.SIGNING_PATH }}/${{ env.COMBINED_LAYER_NAME }}.zip
         source-s3-version: ${{ env.LATEST_VERSION }}
         destination-s3-bucket: ${{ vars.SIGNER_BUCKET }}
-        destination-s3-prefix: signed/
+        destination-s3-prefix: signed/${{ env.SIGNING_PATH }}/
         profile-name: ${{ vars.SIGNER_PROFILE_NAME }}
         max-wait-time: 60
         rename-signed-object: true
     - name: Download the signed package from S3
-      run: aws s3 cp s3://${{ vars.SIGNER_BUCKET }}/signed/${COMBINED_LAYER_NAME}.zip target/${COMBINED_LAYER_NAME}.zip
+      run: aws s3 cp "s3://${{ vars.SIGNER_BUCKET }}/signed/$SIGNING_PATH/${COMBINED_LAYER_NAME}.zip" target/${COMBINED_LAYER_NAME}.zip
     - uses: aws-actions/configure-aws-credentials@v6
       with:
         aws-access-key-id: ${{ vars.LAYER_AWS_ACCESS_KEY_ID }}
