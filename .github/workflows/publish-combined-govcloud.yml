@@ -31,6 +31,10 @@ concurrency:
   group: publish-govcloud
   cancel-in-progress: false
 
+env:
+  # Each run signs under its own prefix, so runs can't overwrite each other's ZIPs.
+  SIGNING_PATH: govcloud/combined/${{ github.run_id }}-${{ github.run_attempt }}
+
 jobs:
 
   exporter:
@@ -119,8 +123,6 @@ jobs:
       RUNTIME: ${{ matrix.runtime }}
       ARCHITECTURE: ${{ matrix.architecture }}
       SIGNER_BUCKET: ${{ vars.SIGNER_BUCKET }}
-      # The bucket may be shared with other workflows, so each run signs under its own prefix.
-      SIGNING_PATH: govcloud/combined/${{ github.run_id }}-${{ github.run_attempt }}
     steps:
     - uses: actions/checkout@v6
     - uses: actions/download-artifact@v8
