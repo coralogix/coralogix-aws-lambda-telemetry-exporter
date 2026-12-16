@@ -7,6 +7,14 @@ Exporter:
 * Update libraries used by coralogix-aws-lambda-telemetry-exporter
 * Retry failed AWS API calls (Firehose, Secrets Manager, Lambda) sooner: the base backoff for non-throttling errors is now 50ms (previously 1s)
 
+## [#] - 2026-12-15 - layer # - python layer # - nodejs layer 48 - java layer #
+
+Node.js:
+
+* Read response streaming settings from the loaded handler during initialization to reduce cold-start memory usage for large bundles.
+* Support dynamically marked streaming handlers, including ES modules that use top-level `await`.
+* Reduce the memory used to capture large Amazon S3 upload payloads in spans.
+
 ## [1.3.0] - 2026-10-26 - layer 41 - python layer 38 - nodejs layer 46 - java layer 21
 
 Exporter:
