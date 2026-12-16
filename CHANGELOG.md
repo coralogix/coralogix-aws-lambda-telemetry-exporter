@@ -1,5 +1,12 @@
 # Change Log
 
+## [#] - future-release - layer # - python layer # - nodejs layer # - java layer #
+
+Exporter:
+
+* Update libraries used by coralogix-aws-lambda-telemetry-exporter
+* Retry failed AWS API calls (Firehose, Secrets Manager, Lambda) sooner: the base backoff for non-throttling errors is now 50ms (previously 1s)
+
 ## [1.3.0] - 2026-10-26 - layer 41 - python layer 38 - nodejs layer 46 - java layer 21
 
 Exporter:

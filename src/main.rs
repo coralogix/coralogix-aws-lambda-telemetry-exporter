@@ -171,7 +171,7 @@ async fn start_telemetry_exporter(
             .tls_provider(tls::Provider::Rustls(selected_aws_crypto_mode()))
             .build_https();
 
-        aws_config::defaults(BehaviorVersion::v2026_01_12())
+        aws_config::defaults(BehaviorVersion::v2026_12_14())
             .http_client(http_client)
             .use_fips(FIPS_ENABLED)
             .load()
