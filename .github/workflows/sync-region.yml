@@ -16,6 +16,11 @@ on:
         type: boolean
         required: true
 
+# Shares the publish lock: syncing also publishes layer versions.
+concurrency:
+  group: publish-${{ inputs.environment }}
+  cancel-in-progress: false
+
 jobs:
 
   sync:
